@@ -42,14 +42,14 @@ function order(f){const L=[t('f.hello')+(SITE.live?' '+t('f.gift'):''),t('f.n')+
 all('.lf').forEach(f=>{const m=f.querySelector('.msg'),b=f.querySelector('.send')
  f.addEventListener('input',()=>{order(f);m.textContent=''})
  f.addEventListener('submit',e=>{e.preventDefault();b.click()})
- f.addEventListener('focusin',e=>{if(e.target.matches('input'))document.body.classList.add('typing')})
+ f.addEventListener('focusin',e=>{if(e.target.matches('input')&&!f.closest('dialog'))document.body.classList.add('typing')})
  f.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement?.matches('.lf input'))document.body.classList.remove('typing')},150))
  b.addEventListener('click',e=>{order(f);const n=val(f,'phone').replace(/\D/g,''),bad=val(f,'name').length<2?['name','f.badname']:n.length<9||n.length>15?['phone','f.badphone']:0
   if(bad){e.preventDefault();m.textContent=t(bad[1]);f.elements[bad[0]].focus();return}
   // on the public site lead.js names a Google Form that stores the order; here it falls back to SMS
   if(window.LEAD){e.preventDefault();if(b.dataset.busy)return;b.dataset.busy=1;m.textContent=t('f.wait')
-   const E=LEAD.entry,d=new URLSearchParams({['entry.'+E.name]:val(f,'name'),['entry.'+E.phone]:val(f,'phone'),['entry.'+E.qty]:val(f,'qty')||'1',['entry.'+E.src]:[f.id==='l1'?'tepa':'past',lang,SITE.live?'maz sovg‘a':'',new URLSearchParams(location.search).get('utm_source')||''].filter(Boolean).join(', ')})
-   fetch(LEAD.url,{method:'POST',mode:'no-cors',body:d}).then(()=>{f.reset();order(f);m.textContent=t('f.thx');window.fbq?.('track','Lead')},()=>{m.textContent=t('f.err')+' '+SITE.phone}).finally(()=>{delete b.dataset.busy});return}
+   const E=LEAD.entry,d=new URLSearchParams({['entry.'+E.name]:val(f,'name'),['entry.'+E.phone]:val(f,'phone'),['entry.'+E.qty]:val(f,'qty')||'1',['entry.'+E.src]:[({l1:'tepa',l2:'past',l3:'tugma'})[f.id],lang,SITE.live?'maz sovg‘a':'',new URLSearchParams(location.search).get('utm_source')||''].filter(Boolean).join(', ')})
+   fetch(LEAD.url,{method:'POST',mode:'no-cors',body:d}).then(()=>{f.reset();order(f);m.textContent=t(f.id==='l3'?'f.thx3':'f.thx');window.fbq?.('track','Lead')},()=>{m.textContent=t('f.err')+' '+SITE.phone}).finally(()=>{delete b.dataset.busy});return}
   const pc=!matchMedia('(pointer:coarse)').matches;if(pc)e.preventDefault();m.textContent=t(pc?'f.pc':'f.sent')+' '+SITE.phone})})
 const setLang=l=>{lang=l;try{localStorage.lang=l}catch{}apply()}
 all('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l))
@@ -61,6 +61,9 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelector
  const next=()=>[...all('.ch:not([hidden])')].map(top).find(y=>y>60)
  addEventListener('scroll',()=>{if(scrollY<30){h.classList.remove('off');return}h.classList.add('off');clearTimeout(id);id=setTimeout(()=>{if(next()!==undefined&&!document.body.classList.contains('typing'))h.classList.remove('off')},2500)},{passive:true})
  h.onclick=()=>{const y=next();if(y!==undefined)scrollBy({top:y,behavior:smooth})}}
+// "more information" button: opens the lead form in a dialog
+{const d=$('ask');all('[data-ask]').forEach(b=>b.addEventListener('click',()=>{d.querySelector('.msg').textContent='';d.showModal()}))
+ d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})}
 window.SITEAPI={get:()=>structuredClone(raw),set:c=>{raw=c;apply()},lang:()=>lang,setLang,admin(){}}
 apply();setInterval(tick,1000)
 }
