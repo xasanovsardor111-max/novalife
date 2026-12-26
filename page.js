@@ -55,6 +55,12 @@ const setLang=l=>{lang=l;try{localStorage.lang=l}catch{}apply()}
 all('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l))
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(SITE.phone);$('msg').textContent=t('f.ok')}catch{$('msg').textContent=SITE.phone}}
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelector('#ship animateMotion').remove();$('ship').remove()}
+// scroll hint: there from the start, hides while scrolling, comes back after a pause until the film ends
+{const h=$('hint'),smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';let id
+ const top=e=>{const r=e.getBoundingClientRect();return innerWidth>=900?r.top+r.height/2-innerHeight/2:r.top-innerHeight*.52}
+ const next=()=>[...all('.ch:not([hidden])')].map(top).find(y=>y>60)
+ addEventListener('scroll',()=>{if(scrollY<30){h.classList.remove('off');return}h.classList.add('off');clearTimeout(id);id=setTimeout(()=>{if(next()!==undefined&&!document.body.classList.contains('typing'))h.classList.remove('off')},2500)},{passive:true})
+ h.onclick=()=>{const y=next();if(y!==undefined)scrollBy({top:y,behavior:smooth})}}
 window.SITEAPI={get:()=>structuredClone(raw),set:c=>{raw=c;apply()},lang:()=>lang,setLang,admin(){}}
 apply();setInterval(tick,1000)
 }

@@ -47,11 +47,14 @@ p{margin:0 0 1em;max-width:62ch}a{color:inherit}[hidden]{display:none!important}
 #ov{position:absolute;inset:0;pointer-events:none}
 #ov span{position:absolute;left:0;top:0;padding:4px 12px;border-radius:99px;background:#fff;color:#0b1a4a;font-weight:700;font-size:14px;line-height:1.35;white-space:nowrap;opacity:0}
 #ov svg{position:absolute;inset:0;width:100%;height:100%}#ov line{stroke:#ecbc4f;stroke-width:2;opacity:0}
+#hint{position:absolute;left:50%;bottom:16px;z-index:3;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 22px;border:0;border-radius:99px;background:#0b1a4a;color:#fff;font:700 16px Montserrat,sans-serif;white-space:nowrap;cursor:pointer;transform:translateX(-50%);transition:opacity .35s,visibility .35s;animation:hop 1.6s ease-in-out infinite}
+#hint svg{color:#ffd77e}.dark #hint{background:#ecbc4f;color:#0b1a4a}.dark #hint svg{color:#0b1a4a}#hint.off{opacity:0;visibility:hidden}
+@keyframes hop{0%,60%,100%{transform:translate(-50%,0)}30%{transform:translate(-50%,9px)}}
 .text{grid-area:1/1;position:relative;z-index:2;padding-inline:max(6vw,40px);pointer-events:none}
 .ch{min-height:135vh;display:flex;flex-direction:column;justify-content:center;width:min(38vw,480px)}
 .ch:first-child{min-height:100vh;min-height:100svh}.ch>*{pointer-events:auto}.dark{color:#fff}
 .facts{list-style:none;margin:4px 0 0;padding:0}.facts li{padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}.dark .facts b{color:#ffd77e}
-@media(max-width:899px){.bar{top:8px}.wrap{display:block}.stage{height:50vh;height:50svh;z-index:3}.text{padding:0 max(5vw,18px)}
+@media(max-width:899px){#hint{bottom:12px;min-height:44px;font-size:15px}.bar{top:8px}.wrap{display:block}.stage{height:50vh;height:50svh;z-index:3}.text{padding:0 max(5vw,18px)}
 .ch,.ch:first-child{width:auto;max-width:600px;margin:0 auto;min-height:0;padding:22px 0 46vh}#ov span{font-size:13px;padding:2px 9px}.cd span{min-width:60px}}
 </style>
 <style>
@@ -65,7 +68,8 @@ p{margin:0 0 1em;max-width:62ch}a{color:inherit}[hidden]{display:none!important}
 </style>
 <div class="bar" data-sec="top"><div class="lang" role="group" aria-label="Til / Язык"><button type="button" data-l="uz" aria-pressed="true">UZ</button><button type="button" data-l="ru" aria-pressed="false">RU</button></div><a class="go" data-tel data-t="top.0">Qo‘ng‘iroq qilish</a></div>
 <main class="wrap" id="wrap">
- <div class="stage" id="stage"><canvas id="gl" role="img" aria-label="Nova Life kollagen jele bankasi va sovg‘a maz qutisi 3D ko‘rinishda ochiladi"></canvas><div id="ov" aria-hidden="true"><svg></svg></div></div>
+ <div class="stage" id="stage"><canvas id="gl" role="img" aria-label="Nova Life kollagen jele bankasi va sovg‘a maz qutisi 3D ko‘rinishda ochiladi"></canvas><div id="ov" aria-hidden="true"><svg></svg></div>
+  <button type="button" id="hint"><span data-t="top.1">Pastga suring</span><svg width="20" height="26" viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5l6 6 6-6"/><path d="M4 14l6 6 6-6"/></svg></button></div>
  <div class="text" id="text">
   <section class="ch" data-sec="c0">
    <h1 data-t="c0.0">Bo‘g‘imlar va teri uchun olmali kollagen jele</h1>

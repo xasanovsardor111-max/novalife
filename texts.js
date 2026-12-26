@@ -2,6 +2,7 @@
 window.TEXTS={
 "uz": {
 "top.0": "Qo‘ng‘iroq qilish",
+"top.1": "Pastga suring",
 "c0.0": "Bo‘g‘imlar va teri uchun olmali kollagen jele",
 "c0.1": "Nova Life Collagen Jelly, 800 g. Gidrolizlangan dengiz kollageni, olma va C vitamini.",
 "c0.2": "10 yanvargacha: maz sovg‘a",
@@ -237,6 +238,7 @@ window.TEXTS={
 },
 "ru": {
 "top.0": "Позвонить",
+"top.1": "Листайте вниз",
 "c0.0": "Яблочное коллагеновое желе для суставов и кожи",
 "c0.1": "Nova Life Collagen Jelly, 800 г. Гидролизованный морской коллаген, яблоко и витамин C.",
 "c0.2": "До 10 января: мазь в подарок",
