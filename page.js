@@ -7,7 +7,7 @@ let raw={},lang=''
 try{raw=JSON.parse($('content').textContent)}catch{}
 try{lang=localStorage.lang||''}catch{}
 if(location.hash==='#ru'||location.hash==='#uz')lang=location.hash.slice(1)
-if(lang!=='uz'&&lang!=='ru')lang=/^ru/.test(navigator.language)?'ru':'uz'
+if(lang!=='uz'&&lang!=='ru')lang='uz'
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
 window.t=k=>raw.texts?.[lang]?.[k]??TEXTS[lang][k]??''
 const first=document.querySelector('footer')
