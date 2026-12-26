@@ -1,5 +1,5 @@
 import * as T from 'three'
-// Scroll-driven film. p = chapter number: 0–3 the jar, 4–9 inside the jelly, END the jar again, END+1 the ointment opens, END+2 its ingredients, END+3 both.
+// Scroll-driven film. p = chapter number: 0–3 the jar, 4… inside the jelly (cod, collagen and so on), END the jar again, END+1 the ointment opens, END+2 its ingredients, END+3 both.
 const $=i=>document.getElementById(i),stage=$('stage'),cv=$('gl'),wrap=$('wrap'),ov=$('ov'),svg=ov.querySelector('svg')
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t
@@ -83,6 +83,33 @@ const k=mesh(new T.SphereGeometry(.085,20,14),ribM);k.position.y=.07;k.scale.set
 /* ---------- inside the jelly ---------- */
 const mW=mk('#f3f6ff'),mP=mk('#7f9ff0'),mC=mk('#f0b43a'),mG=mk('#a3d13f'),micro=[]
 const add=(i,g)=>{micro[i]=g;S.add(g);return g}
+// 20: Atlantic cod. Body, fins and tail are built in fish space (nose at -x) and bent together by swim()
+const swimmers=[]
+{const g=add(20,new T.Group()),h=new T.Group();g.add(h);g.userData.fish=h;h.scale.setScalar(1.02)
+const cr=(a,u)=>{const U=[0,.05,.12,.25,.4,.6,.8,1];let i=0;while(i<6&&u>U[i+1])i++;const f=(u-U[i])/(U[i+1]-U[i]),p=a[Math.max(0,i-1)],q=a[i],r=a[i+1],s=a[Math.min(7,i+2)];return q+.5*f*(r-p+f*(2*p-5*q+4*r-s+f*(3*(q-r)+s-p)))}
+const tp=u=>cr([.03,.17,.28,.42,.45,.33,.17,.1],u),bt=u=>cr([.03,.15,.27,.42,.42,.26,.13,.1],u),wd=u=>cr([.03,.16,.26,.34,.32,.21,.09,.04],u),X0=u=>-2+u*4
+const c=document.createElement('canvas');c.width=1024;c.height=512;const k=c.getContext('2d'),gr=k.createLinearGradient(0,0,0,512);for(const[s,z]of[[0,'#5d5428'],[.12,'#7d7139'],[.24,'#a89a5c'],[.34,'#d9d0ac'],[.42,'#f4f0e3'],[.58,'#f4f0e3'],[.66,'#d9d0ac'],[.76,'#a89a5c'],[.88,'#7d7139'],[1,'#5d5428']])gr.addColorStop(s,z);k.fillStyle=gr;k.fillRect(0,0,1024,512)
+let sd=9;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647
+for(let i=0;i<900;i++){const x=40+rn()*984,y=rn()*150,s=2+rn()*7;k.fillStyle=`rgba(${rn()<.75?'62,52,20':'214,200,140'},${.12+rn()*.3})`;for(const Y of[y,512-y]){k.beginPath();k.ellipse(x,Y,s*1.3,s,0,0,7);k.fill()}}
+for(const m of[1,-1]){const Y=y=>m>0?y:512-y;k.lineCap='round';k.strokeStyle='#fbf7e6';k.lineWidth=7;k.beginPath();k.moveTo(235,Y(82));k.bezierCurveTo(400,Y(70),520,Y(128),1024,Y(128));k.stroke()
+k.strokeStyle='rgba(50,42,18,.55)';k.lineWidth=5;k.beginPath();k.moveTo(205,Y(48));k.quadraticCurveTo(262,Y(130),205,Y(214));k.stroke();k.lineWidth=5;k.strokeStyle='rgba(60,40,24,.8)';k.beginPath();k.moveTo(0,Y(150));k.quadraticCurveTo(50,Y(150),82,Y(172));k.stroke()}
+const mp=new T.CanvasTexture(c);mp.colorSpace=T.SRGBColorSpace;mp.anisotropy=4
+const fishM=phys({map:mp,roughness:.3,clearcoat:.9,clearcoatRoughness:.18,emissive:'#ffffff',emissiveMap:mp,emissiveIntensity:.16}),finM=phys({color:'#ffffff',vertexColors:true,roughness:.4,clearcoat:.5,side:2,transparent:true,opacity:.93,emissive:'#6b6030',emissiveIntensity:.25})
+const grid=(n,m,f,mat,uv)=>{const p=[],t=[],q=[],ix=[];for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const v=f(i/n,j/m);p.push(v[0],v[1],v[2]);t.push(i/n,1-j/m);const s=(i%2?.82:1)*(1-.25*j/m);q.push(.66*s,.58*s,.32*s);if(i<n&&j<m){const a=i*(m+1)+j,b=a+m+1;ix.push(a,b,a+1,b,b+1,a+1)}}
+const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));if(uv)G.setAttribute('uv',new T.Float32BufferAttribute(t,2));else G.setAttribute('color',new T.Float32BufferAttribute(q,3));G.setIndex(ix);const M=mesh(G,mat,false);M.frustumCulled=false;h.add(M);swimmers.push({G,b:new Float32Array(p)});return M}
+grid(90,48,(u,v)=>{const w=v*Math.PI*2,s=Math.cos(w);return[X0(u),s>0?s*tp(u):s*bt(u),-Math.sin(w)*wd(u)*(s<0?1-.12*s*s:1)]},fishM,true)
+fishM.side=2
+const fin=(a,b,H,dir,sw)=>grid(16,5,(i,j)=>{const u=a+(b-a)*i,e=Math.pow(Math.sin(Math.PI*Math.min(1,.16+i*.84)),.75)*(1-.45*i),y=dir>0?tp(u)-.04:-bt(u)+.04;return[X0(u)+sw*j*H,y+dir*j*H*e,0]},finM)
+fin(.3,.43,.44,1,.55);fin(.45,.67,.34,1,.7);fin(.7,.88,.26,1,.7);fin(.5,.68,.3,-1,.7);fin(.71,.88,.24,-1,.7)
+grid(8,20,(i,j)=>{const v=j*2-1;return[X0(1)-.06+i*(.62+.07*Math.abs(v)),v*(.1+.42*Math.pow(i,.8)),0]},finM)
+const pec=[-1,1].map(s=>{const m=grid(12,5,(i,j)=>{const a=(i-.5)*.95;return[X0(.27)+j*.62*Math.cos(a)*(1-.25*Math.abs(i-.5)),-.1-j*.62*Math.sin(a+.25)*.62,s*(wd(.27)*.97+j*.3)]},finM);return m})
+for(const s of[-1,1])grid(8,4,(i,j)=>[X0(.2)+i*.12+j*.3,-bt(.2)+.05-j*.2,s*(.1+j*.1)],finM)
+const eye=(r,m,z)=>[-1,1].map(s=>{const e=mesh(new T.SphereGeometry(r,24,18),m,false);e.position.set(X0(.115),.12,s*z);e.userData.z=s*z;h.add(e);return e})
+g.userData.eyes=[...eye(.085,phys({color:'#d9b24a',roughness:.15,clearcoat:1}),.215),...eye(.058,phys({color:'#07090f',roughness:.05,clearcoat:1}),.252)]
+const bar=tube([V(X0(.075),-.19),V(X0(.07),-.3),V(X0(.1),-.38)],.013,phys({color:'#c9bd8a'}),12,6);h.add(bar)
+// gold peptide beads that drift off the fish
+g.userData.gold=[...Array(26)].map((_,i)=>{const b=mesh(new T.SphereGeometry(.035+.03*((i*5)%4)/4,14,10),mC,false);b.userData={s:i/26,y:((i*7)%13)/13-.5,z:((i*11)%9)/9-.5};h.add(b);return b})}
+const swim=t=>{for(const{G,b}of swimmers){const P=G.attributes.position;for(let i=0;i<P.count;i++){const x=b[i*3],k=Math.max(0,(x+1.5)/3.5),a=.3*k*k+.012;P.setXYZ(i,x,b[i*3+1],b[i*3+2]+a*Math.sin(x*1.5-t*4.2))}P.needsUpdate=true;G.computeVertexNormals()}}
 // 4: triple helix
 {const g=add(4,new T.Group()),h=new T.Group();g.add(h);g.userData.spin=h;const N=66,L=5.4,M=[mW,mP,mC],gl=[],pr=[]
 for(let k=0;k<3;k++){const f=(t)=>{const w=t*Math.PI*5+k*2.0944;return V(Math.cos(w)*.5,(t-.5)*L,Math.sin(w)*.5)};h.add(tube([...Array(70)].map((_,i)=>f(i/69)),.115,M[k],260,12))
@@ -125,7 +152,7 @@ const LB=[[2,()=>blob.position,[.45,.45,.3],'lb.jelly',60,-46],[1,()=>lid.positi
 [5,0,[-1.05,.95,0],'lb.t1',0,128],[5,0,[1.05,.95,0],'lb.t2',0,128],[5,0,[-1.05,-1.05,0],'lb.t3',0,128],[5,0,[1.05,-1.05,0],'lb.t5',0,128],
 [6,0,[-2.2,.95,0],'lb.whole',0,-52],[6,0,[1.1,-1.3,0],'lb.pep',0,56],
 [7,'sway',[-3.57,-.04,.42],'lb.o',-10,-60],[7,'sway',[.01,.03,-.8],'lb.c',-30,92],[7,'sway',[2.3,-2.27,-.31],'lb.h',10,44],
-[8,'sway',[.55,-.1,.7],'lb.apple',60,110],[9,'sway',[.75,-.2,.5],'lb.cart',90,-20],[9,'sway',[.2,1.9,.3],'lb.bone',90,-30],
+[20,'fish',[-.4,.42,.1],'lb.fish',-40,-84],[8,'sway',[.55,-.1,.7],'lb.apple',60,110],[9,'sway',[.75,-.2,.5],'lb.cart',90,-20],[9,'sway',[.2,1.9,.3],'lb.bone',90,-30],
 ['b0','box',[.3,1.35,-.1],'lb.gift',40,-46],['b1','dol',[.1,0,.4],'lb.maz',-110,-30],...[1,2,3,4,5,6,7].map(i=>['b2','i'+(i-1),[0,-.2,0],'lb.i'+i,0,20]),['b3','box',[.3,1.35,-.1],'lb.gift',40,-46]].map(([i,o,v,t,dx,dy])=>{const s=document.createElement('span');s.dataset.lb=t;ov.append(s);const l=document.createElementNS('http://www.w3.org/2000/svg','line');svg.append(l);return{i,o,v:V(...v),dx,dy,s,l}})
 
 /* ---------- scroll ---------- */
@@ -166,6 +193,8 @@ function frame(t){
   bs.forEach(([x,y,z,s],i)=>{const zz=((z+p*7)%26)-17;X.makeScale(s,s,s).setPosition(x,y+(calm?0:.12*Math.sin(t*.7+i)),zz);bub.setMatrixAt(i,X)});bub.instanceMatrix.needsUpdate=true}
  micro.forEach((g,i)=>{const d=slot[i]?p-slot[i]:9;g.visible=inside&&d>-1&&d<.75;if(!g.visible)return;g.position.set((g.userData.dx||0)+(d>0?d*d*9:0),d>0?d*d*2.5:0,d<0?d*24:d*9)
   const u=g.userData;if(u.spin)u.spin.rotation.y=(calm?0:t*.25)+p*2;if(u.knee)u.knee.rotation.x=calm?0:.13*Math.sin(t*.9);if(u.sway)u.sway.rotation.y=(calm?0:.35*Math.sin(t*.5))+d*1.5
+  if(u.fish){g.position.x+=d<0?-d*8:0;const f=u.fish;f.rotation.set(.1,.42+(calm?0:.16*Math.sin(t*.45)),.06+(calm?0:.03*Math.sin(t*.9)));f.position.y=calm?0:.08*Math.sin(t*.8);swim(calm?.6:t)
+   u.gold.forEach(b=>{const w=b.userData,s=(w.s+(calm?0:t*.05))%1;b.position.set(-1.2+s*4.6,w.y*1.3+.35*Math.sin(s*9+w.s*20),w.z*1.6+.3);b.scale.setScalar(Math.max(.001,Math.sin(Math.PI*s)))})}
   if(u.bits){const e=ss(-.45,0,d);u.bits.forEach((c,k)=>{const b=c.userData;c.position.set(mix(-.9,b.x,e),mix(.6,b.y,e)+(calm?0:.07*Math.sin(t*.8+k)),b.z*e);c.rotation.set(0,0,b.r+(calm?0:t*.12*(k%2?1:-1)))})}})
  S.updateMatrixWorld();cam.updateMatrixWorld()
  for(const L of LB){const o=1-ss(.1,.28,Math.abs(p-(typeof L.i=='string'?(C_live?[0,END+1,END+2,END+3][L.i[1]]:99):L.i<4?L.i:slot[L.i]||99)));L.s.style.opacity=L.l.style.opacity=o;if(!o)continue

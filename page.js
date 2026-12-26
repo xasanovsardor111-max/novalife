@@ -1,7 +1,7 @@
 // Applies language, saved edits, order, pictures and colours; runs the countdown and phone links.
 {
 const $=i=>document.getElementById(i),root=document.documentElement,all=s=>document.querySelectorAll(s)
-const DEF={film:[4,5,6,7,8,9],bands:['sovga','mazband','xarita','yosh','mavzular','olimlar','qollash','ehtiyot','savol','buyurtma'],hidden:[],extra:[],images:{label:'img/label.webp',mazlabel:'img/maz-label.webp',photo:'img/photo.webp',maz:'img/maz.webp',sovga:'img/sovga.webp'},colors:{pink:'#e3e9f2',red:'#ecbc4f',deep:'#0b1a4a',jelly:'#86b81c'},phone:'+998 55 588-55-15',sms:'',promo:true,promoEnd:'2027-01-10',texts:{uz:{},ru:{}}}
+const DEF={film:[20,4,5,6,7,8,9],bands:['sovga','xususiyat','mazband','xarita','yosh','mavzular','olimlar','qollash','ehtiyot','savol','buyurtma'],hidden:[],extra:[],images:{label:'img/label.webp',mazlabel:'img/maz-label.webp',photo:'img/photo.webp',maz:'img/maz.webp',sovga:'img/sovga.webp'},colors:{pink:'#e3e9f2',red:'#ecbc4f',deep:'#0b1a4a',jelly:'#86b81c'},phone:'+998 55 588-55-15',sms:'',promo:true,promoEnd:'2027-01-10',texts:{uz:{},ru:{}}}
 window.DEFAULTS=DEF
 let raw={},lang=''
 try{raw=JSON.parse($('content').textContent)}catch{}
@@ -21,7 +21,7 @@ const apply=()=>{
  const C=window.SITE={...DEF,...raw,images:{...DEF.images,...raw.images},colors:{...DEF.colors,...raw.colors}},hid=new Set(C.hidden)
  C.film=C.film.filter(i=>!hid.has('c'+i));C.live=shown=live();root.lang=lang
  for(const[k,v]of Object.entries(C.colors))root.style.setProperty('--'+k,v)
- const box=$('text'),last=box.querySelector('[data-sec=c10]');for(let i=4;i<10;i++)box.querySelector(`[data-sec=c${i}]`).hidden=true
+ const box=$('text'),last=box.querySelector('[data-sec=c10]');for(const i of DEF.film)box.querySelector(`[data-sec=c${i}]`).hidden=true
  for(const i of C.film){const e=box.querySelector(`[data-sec=c${i}]`);e.hidden=false;box.insertBefore(e,last)}
  all('.extra').forEach(e=>e.remove())
  for(const x of C.extra){const e=document.createElement('section');e.className='band extra '+({white:'white',deep:'red'}[x.bg]||'pale');e.dataset.sec=x.id
